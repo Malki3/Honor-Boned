@@ -18,9 +18,9 @@ MonoBehaviour:
   middleHitFrame: 12
   downHitFrame: 13
   parryWindowFrames: 4
-  upCounterHitFrame: 15
-  middleCounterHitFrame: 15
-  downCounterHitFrame: 15
+  upCounterHitFrame: 12
+  middleCounterHitFrame: 12
+  downCounterHitFrame: 11
   attackDamage: 20
   sameGuardUnblockedMultiplier: 0.3
   blockChipMultiplier: 0.15

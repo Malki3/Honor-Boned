@@ -22,10 +22,10 @@ public class CombatSettings : ScriptableObject
     [Tooltip("Pressing block between H-3 and H of the attacker's hit frame H = parry (4 frames) || 공격자 피격 프레임 H 기준, H-3 ~ H 에 방어를 누르면 패리 (4프레임)")]
     public int parryWindowFrames = 4;
 
-    [Tooltip("Frame where the counter-attack lands in the parry animation (update once animations are final) || 패리 애니메이션 안에서 반격이 꽂히는 프레임 (애니메이션 확정 후 수정)")]
-    public int upCounterHitFrame = 15;
-    public int middleCounterHitFrame = 15;
-    public int downCounterHitFrame = 15;
+    [Tooltip("Frame where the counter-attack lands in the parry animation (sword tip furthest out, measured from the sheets) || 패리 애니메이션 안에서 반격이 꽂히는 프레임 (시트에서 칼끝이 가장 멀리 나간 프레임)")]
+    public int upCounterHitFrame = 12;
+    public int middleCounterHitFrame = 12;
+    public int downCounterHitFrame = 11;
 
     [Header("Damage (based on 100 HP, placeholder || HP 100 기준, 임시값)")]
     public int attackDamage = 20;
