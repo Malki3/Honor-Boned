@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 705da5c503f9c454cbd54f7bb3890130, type: 3}
+  m_Name: CombatSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CombatSettings
+  animationFps: 30
+  fallbackActionFrames: 15
+  upHitFrame: 13
+  middleHitFrame: 12
+  downHitFrame: 13
+  parryWindowFrames: 4
+  upCounterHitFrame: 15
+  middleCounterHitFrame: 15
+  downCounterHitFrame: 15
+  attackDamage: 20
+  sameGuardUnblockedMultiplier: 0.3
+  blockChipMultiplier: 0.15
+  parryCounterDamage: 20
+  forwardSpeed: 3
+  backSpeed: 2.5
+  moveDeadzone: 0.3
+  guardStickThreshold: 0.5
+  neutralReturnsToMiddle: 1
+  inputBufferFrames: 4
