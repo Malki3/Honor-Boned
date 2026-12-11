@@ -2,6 +2,8 @@ using UnityEngine;
 
 public enum CombatState
 {
+    
+    //Merge-Test
     Idle,
     Walk,
     GuardChange,
