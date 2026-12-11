@@ -40,8 +40,8 @@ public class CombatSettings : ScriptableObject
     public int parryCounterDamage = 20;
 
     [Header("Movement")]
-    public float forwardSpeed = 3f;
-    public float backSpeed = 2.5f;
+    public float forwardSpeed = 2.25f;
+    public float backSpeed = 1f;
     [Range(0f, 1f)] public float moveDeadzone = 0.3f;
 
     [Header("Guard input (right stick || 오른쪽 스틱)")]

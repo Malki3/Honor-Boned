@@ -208,50 +208,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: SK_Move_Mid_Back_13
-      rect:
-        serializedVersion: 2
-        x: 2304
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.5833333, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 57673cc70a5997d90800000000000000
-      internalID: -7099478821052385675
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: SK_Move_Mid_Back_14
-      rect:
-        serializedVersion: 2
-        x: 2880
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.5833333, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 3a99640ecd4a46cb0800000000000000
-      internalID: -4871587628345550429
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: SK_Move_Mid_Back_01
       rect:
         serializedVersion: 2
@@ -449,28 +405,6 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: SK_Move_Mid_Back_15
-      rect:
-        serializedVersion: 2
-        x: 3456
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.5833333, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: edbb74a4665494fdea89bd56fcf90430
-      internalID: -212360327
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -497,9 +431,6 @@ TextureImporter:
       SK_Move_Mid_Back_10: 8270524508680262056
       SK_Move_Mid_Back_11: -2365645427652779969
       SK_Move_Mid_Back_12: -5201976849279026514
-      SK_Move_Mid_Back_13: -7099478821052385675
-      SK_Move_Mid_Back_14: -4871587628345550429
-      SK_Move_Mid_Back_15: -212360327
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -25,8 +25,8 @@ MonoBehaviour:
   sameGuardUnblockedMultiplier: 0.3
   blockChipMultiplier: 0.15
   parryCounterDamage: 20
-  forwardSpeed: 3
-  backSpeed: 2.5
+  forwardSpeed: 2.7
+  backSpeed: 2.1
   moveDeadzone: 0.3
   guardStickThreshold: 0.5
   neutralReturnsToMiddle: 1

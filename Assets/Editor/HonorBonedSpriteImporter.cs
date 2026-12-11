@@ -41,6 +41,7 @@ public static class HonorBonedSpriteImporter
         public int[] pivot_px;   // from the cell's bottom-left || 칸의 왼쪽 아래 기준
         public bool loop;
         public string facing;
+        public int[] frame_times;   // Optional: Blender source frame of each sprite (uneven sampling) || 선택: 스프라이트마다의 블렌더 원본 프레임 (간격이 일정하지 않을 때)
     }
 
     private class Sheet
@@ -68,6 +69,22 @@ public static class HonorBonedSpriteImporter
         }
 
         EditorPrefs.SetString(PrefKey, source);
+        Import(source);
+    }
+
+    // Re-run the import from the last picked folder without the folder dialog || 폴더 창 없이 마지막으로 고른 폴더에서 다시 가져오기
+    [MenuItem("Honor Boned/Reimport Sprite Sheets (Last Folder)")]
+    public static void ReimportLastFolder()
+    {
+        string home = Environment.GetEnvironmentVariable("HOME") ?? "";
+        string source = EditorPrefs.GetString(PrefKey, Path.Combine(home, "HCT/HB_sprites"));
+
+        if (!Directory.Exists(source))
+        {
+            ImportMenu();
+            return;
+        }
+
         Import(source);
     }
 
@@ -181,7 +198,7 @@ public static class HonorBonedSpriteImporter
         importer.mipmapEnabled = false;
         importer.alphaIsTransparency = true;
         importer.wrapMode = TextureWrapMode.Clamp;
-        importer.maxTextureSize = 8192;   // Sheets are up to 4608 px wide (default 2048 would shrink them) || 시트 가로가 최대 4608px (기본 2048 이면 축소됨)
+        importer.maxTextureSize = 8192;   // Sheets are up to 8064 px wide (KN_Death); default 2048 would shrink them || 시트 가로가 최대 8064px (KN_Death), 기본 2048 이면 축소됨
         importer.textureCompression = TextureImporterCompression.CompressedHQ;
 
         var factory = new SpriteDataProviderFactories();
@@ -262,7 +279,7 @@ public static class HonorBonedSpriteImporter
                 continue;
             }
 
-            AnimationClip clip = BuildClip(sheet.assetPath, animDir + "/" + prefix + "_" + state + ".anim", loop);
+            AnimationClip clip = BuildClip(sheet.assetPath, animDir + "/" + prefix + "_" + state + ".anim", loop, sheet.info.frame_times);
 
             if (clip != null)
             {
@@ -323,11 +340,18 @@ public static class HonorBonedSpriteImporter
         return null;
     }
 
-    private static AnimationClip BuildClip(string sheetPath, string clipPath, bool loop)
+    // "KN_Death_101" → 101 || 이름 끝 숫자 → 프레임 번호
+    private static int FrameNumber(string spriteName)
+    {
+        int n;
+        return int.TryParse(spriteName.Substring(spriteName.LastIndexOf('_') + 1), out n) ? n : 0;
+    }
+
+    private static AnimationClip BuildClip(string sheetPath, string clipPath, bool loop, int[] frameTimes)
     {
         Sprite[] sprites = AssetDatabase.LoadAllAssetsAtPath(sheetPath)
             .OfType<Sprite>()
-            .OrderBy(s => s.name, StringComparer.Ordinal)
+            .OrderBy(s => FrameNumber(s.name))   // Numeric order: _99 before _100 (text order would break past 99 frames) || 숫자 순서: _99 다음 _100 (글자 순서면 100장 넘을 때 꼬임)
             .ToArray();
 
         if (sprites.Length == 0)
@@ -339,13 +363,27 @@ public static class HonorBonedSpriteImporter
         var clip = new AnimationClip();
         clip.frameRate = Fps;
 
-        // One key per frame + a closing key so the last frame also lasts 1/30 s || 프레임마다 키 1개 + 마지막 프레임도 1/30초 보이도록 끝 키 추가
-        var keys = new ObjectReferenceKeyframe[sprites.Length + 1];
+        // One key per frame. Unity already gives the last sprite key one frame (1/30 s), so a loop gets NO closing key
+        // (a closing key would show the last frame twice → a 1-frame hitch every cycle, and walk speed would stop matching the feet).
+        // One-shot clips keep the closing key as before so their length is unchanged.
+        // || 프레임마다 키 1개. 유니티가 마지막 스프라이트 키에 이미 1프레임(1/30초)을 줌 → 반복(loop) 클립은 끝 키를 넣지 않음
+        // (끝 키가 있으면 마지막 프레임이 두 번 보여서 매 사이클 1프레임 멈칫 → 걷기 속도와 발이 안 맞음).
+        // 한 번 재생 클립은 길이가 바뀌지 않도록 기존처럼 끝 키 유지.
+        int keyCount = loop ? sprites.Length : sprites.Length + 1;
+        var keys = new ObjectReferenceKeyframe[keyCount];
+        // With frame_times each sprite is placed at its Blender frame, so slow parts sampled every 2nd/3rd frame keep their real timing
+        // || frame_times 가 있으면 스프라이트를 블렌더 원본 프레임 위치에 둠 → 2~3프레임 간격으로 뽑은 느린 구간도 원래 속도 유지
+        bool useTimes = frameTimes != null && frameTimes.Length == sprites.Length;
         for (int i = 0; i < sprites.Length; i++)
         {
-            keys[i] = new ObjectReferenceKeyframe { time = i / Fps, value = sprites[i] };
+            float time = useTimes ? (frameTimes[i] - frameTimes[0]) / Fps : i / Fps;
+            keys[i] = new ObjectReferenceKeyframe { time = time, value = sprites[i] };
         }
-        keys[sprites.Length] = new ObjectReferenceKeyframe { time = sprites.Length / Fps, value = sprites[sprites.Length - 1] };
+        if (!loop)
+        {
+            float endTime = useTimes ? (frameTimes[sprites.Length - 1] - frameTimes[0] + 1) / Fps : sprites.Length / Fps;
+            keys[sprites.Length] = new ObjectReferenceKeyframe { time = endTime, value = sprites[sprites.Length - 1] };
+        }
 
         EditorCurveBinding binding = EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite");
         AnimationUtility.SetObjectReferenceCurve(clip, binding, keys);
