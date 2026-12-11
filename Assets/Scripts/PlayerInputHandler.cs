@@ -40,6 +40,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     private Gamepad pairedGamepad;
     private bool warnedNoGamepad;
+    private bool controlsEnabled = true;
     private AttackDirection lastGuardInput = AttackDirection.Middle;
 
     void Awake()
@@ -127,6 +128,18 @@ public class PlayerInputHandler : MonoBehaviour
 
         Debug.Log(gameObject.name + " paired with " + gamepad.displayName + " (index " + playerIndex + ", id " + gamepad.deviceId + ")");
     }
+    
+    public void SetControlsEnabled(bool enabled) // Method allows scripts to enable or disable the controls
+    {
+        controlsEnabled = enabled;
+
+        if (!enabled)
+        {
+            movement.SetMoveInput(0f);
+            combat.BlockReleased();
+            combat.SetDesiredGuard(AttackDirection.Middle);
+        }
+    }
 
     void Update()
     {
@@ -134,6 +147,11 @@ public class PlayerInputHandler : MonoBehaviour
         if (pairedGamepad == null || !pairedGamepad.added)
         {
             TryPairGamepad();
+        }
+        if (!controlsEnabled)
+        {
+            movement.SetMoveInput(0f);
+            return;
         }
 
         movement.SetMoveInput(moveAction.ReadValue<Vector2>().x);

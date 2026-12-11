@@ -67,6 +67,16 @@ public class PlayerMovement : MonoBehaviour
 
         rb.linearVelocity = new Vector2(velocityX, 0f);
     }
+    
+    public void ResetMovement()
+    {
+        moveInputX = 0f;
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+    }
 
     // Always face the opponent, even walking back. Called by PlayerCombat only in Idle/Walk (no flipping mid-attack) || 뒤로 걸을 때도 항상 상대를 바라봄. PlayerCombat 이 Idle/Walk 상태에서만 호출 (공격 중 뒤집힘 방지).
     public void UpdateFacing()
