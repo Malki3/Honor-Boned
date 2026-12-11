@@ -4,6 +4,7 @@ using UnityEngine;
 // Health. Round/UI code only needs to subscribe to the events || 체력. 라운드/UI 담당은 이벤트만 구독하면 됨:
 //   health.OnHealthChanged += (current, max) => { ... };
 //   health.OnDied += () => { ... };
+// Another merge test
 public class PlayerHealth : MonoBehaviour
 {
     public int maxHealth = 100;
