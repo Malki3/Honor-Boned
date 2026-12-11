@@ -164,94 +164,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: KN_Move_Mid_Back_11
-      rect:
-        serializedVersion: 2
-        x: 1152
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.41666666, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2ecfca567bc010ef0800000000000000
-      internalID: -143819731274760990
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: KN_Move_Mid_Back_12
-      rect:
-        serializedVersion: 2
-        x: 1728
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.41666666, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c082acc81557834b0800000000000000
-      internalID: -5460485555071866868
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: KN_Move_Mid_Back_13
-      rect:
-        serializedVersion: 2
-        x: 2304
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.41666666, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1ed676e854a0353a0800000000000000
-      internalID: -6677982528602149407
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: KN_Move_Mid_Back_14
-      rect:
-        serializedVersion: 2
-        x: 2880
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.41666666, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 52b9c311976630580800000000000000
-      internalID: -8862126971568743643
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: KN_Move_Mid_Back_01
       rect:
         serializedVersion: 2
@@ -450,10 +362,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: KN_Move_Mid_Back_15
+      name: KN_Move_Mid_Back_11
       rect:
         serializedVersion: 2
-        x: 3456
+        x: 1152
         y: 0
         width: 576
         height: 432
@@ -465,8 +377,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4f766c03c13f24438a5b3d06ea6da271
-      internalID: -53526690
+      spriteID: 669735afdaf70433eba85785590bac42
+      internalID: -1982556464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: KN_Move_Mid_Back_12
+      rect:
+        serializedVersion: 2
+        x: 1728
+        y: 0
+        width: 576
+        height: 432
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6d4dffdbb2254f38a599a2ad241fdda
+      internalID: 278285335
       vertices: []
       indices: 
       edges: []
@@ -495,11 +429,8 @@ TextureImporter:
       KN_Move_Mid_Back_08: 1156796834
       KN_Move_Mid_Back_09: -39068811
       KN_Move_Mid_Back_10: 2404685298661134581
-      KN_Move_Mid_Back_11: -143819731274760990
-      KN_Move_Mid_Back_12: -5460485555071866868
-      KN_Move_Mid_Back_13: -6677982528602149407
-      KN_Move_Mid_Back_14: -8862126971568743643
-      KN_Move_Mid_Back_15: -53526690
+      KN_Move_Mid_Back_11: -1982556464
+      KN_Move_Mid_Back_12: 278285335
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

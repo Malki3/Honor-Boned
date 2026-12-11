@@ -164,94 +164,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: SK_Move_Mid_Forward_11
-      rect:
-        serializedVersion: 2
-        x: 1152
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.5833333, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 050a8a107ee876bc0800000000000000
-      internalID: -3789903438592565168
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: SK_Move_Mid_Forward_12
-      rect:
-        serializedVersion: 2
-        x: 1728
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.5833333, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ea08c9714140a1be0800000000000000
-      internalID: -1505886641060020050
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: SK_Move_Mid_Forward_13
-      rect:
-        serializedVersion: 2
-        x: 2304
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.5833333, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ffe95090b97e39380800000000000000
-      internalID: -8965567780107215105
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: SK_Move_Mid_Forward_14
-      rect:
-        serializedVersion: 2
-        x: 2880
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.5833333, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e40075bfa3fd7bf30800000000000000
-      internalID: 4591383789545390158
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: SK_Move_Mid_Forward_01
       rect:
         serializedVersion: 2
@@ -449,28 +361,6 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: SK_Move_Mid_Forward_15
-      rect:
-        serializedVersion: 2
-        x: 3456
-        y: 0
-        width: 576
-        height: 432
-      alignment: 9
-      pivot: {x: 0.5833333, y: 0.037037037}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 00421ba6b83f24f90a6e8387fd0cebeb
-      internalID: -293557188
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -495,11 +385,6 @@ TextureImporter:
       SK_Move_Mid_Forward_08: 1527534022
       SK_Move_Mid_Forward_09: -1063979429
       SK_Move_Mid_Forward_10: 3103436831948744522
-      SK_Move_Mid_Forward_11: -3789903438592565168
-      SK_Move_Mid_Forward_12: -1505886641060020050
-      SK_Move_Mid_Forward_13: -8965567780107215105
-      SK_Move_Mid_Forward_14: 4591383789545390158
-      SK_Move_Mid_Forward_15: -293557188
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
