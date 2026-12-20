@@ -3,10 +3,11 @@ using UnityEngine;
 public class Game : MonoBehaviour
 {
     public CanvasGroup canvasGroup;
-    private bool IsGameStarted = false;
     public UI UI;
     public Music Music;
-    public Sounds Sounds;
+    
+    private bool IsGameStarted = false;
+    private bool IsGameRunning = false;
 
     public void Start()
     {
@@ -20,24 +21,27 @@ public class Game : MonoBehaviour
     {
         CanvasGroupDisplayer.Hide(canvasGroup);
         IsGameStarted = true;
+        IsGameRunning = true;
         UI.HideStartScreen();
         Music.PlayGameMusic();
     }
 
     public void OnPlayAgainButtonClicked()
     {
-        InitializeGame();
         UI.HideGameOverScreen();
+        InitializeGame();
     }
     
     public void OnTimerDone()
     {
+        IsGameRunning = false;
         UI.ShowGameOverScreen();
         Music.PlayMenuMusic();
     }
     
     public void InitializeGame()
     {
+        IsGameRunning = true;
         UI.HideStartScreen();
         Music.PlayGameMusic();
     }
