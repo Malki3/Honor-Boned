@@ -18,11 +18,15 @@ public class RoundManager : MonoBehaviour
     public float roundDuration = 120f;
 
     [Header("Round Transition")]
-    public float roundTransitionDuration = 8.5f;
+    public float roundTransitionDuration = 7.5f;
 
     [Header("UI")]
     public TMP_Text timerText;
     public TMP_Text winnerText;
+    public Game game; // Start screen / winner panels / music || 시작 화면 / 승리 패널 / 음악
+
+    // True once Play was pressed; survives scene reloads so later rounds skip the start screen || Play 를 한 번 누르면 true, 씬이 다시 로드돼도 유지돼서 다음 라운드엔 시작 화면을 건너뜀
+    public static bool MatchStarted = false;
 
     // These survive scene reloads.
     private static int currentRound = 1;
@@ -34,6 +38,7 @@ public class RoundManager : MonoBehaviour
     private bool matchOver = false;
 
     private string pendingMatchResult;
+    private int pendingMatchWinner; // 0 = draw || 0 = 무승부
 
     void Start()
     {
@@ -43,6 +48,16 @@ public class RoundManager : MonoBehaviour
         if (winnerText != null)
         {
             winnerText.text = "";
+        }
+
+        if (!MatchStarted)
+        {
+            // Waiting at the start screen: freeze players and show the full timer || 시작 화면 대기 중: 플레이어 정지, 타이머는 가득 찬 상태로 표시
+            roundActive = false;
+            timeRemaining = roundDuration;
+            SetPlayerControls(false);
+            UpdateTimerUI();
+            return;
         }
 
         StartRound();
@@ -64,6 +79,20 @@ public class RoundManager : MonoBehaviour
         }
 
         UpdateTimerUI();
+    }
+
+    // Called by the Play button on the start screen || 시작 화면의 Play 버튼이 호출
+    public void BeginMatch()
+    {
+        MatchStarted = true;
+        StartRound();
+    }
+
+    // Called by Play Again on the winner screen: new match, scene reloads without the start screen || 승리 화면의 Play Again 이 호출: 새 경기, 시작 화면 없이 씬 다시 로드
+    public void RestartMatch()
+    {
+        ResetMatchProgress();
+        ReloadScene();
     }
 
     void StartRound()
@@ -118,7 +147,7 @@ public class RoundManager : MonoBehaviour
         }
         else
         {
-            EndMatch("Match Draw!", false);
+            EndMatch("Match Draw!", 0, false);
         }
     }
 
@@ -149,7 +178,7 @@ public class RoundManager : MonoBehaviour
         {
             if (winner == firstRoundWinner)
             {
-                EndMatch("Player " + winner + " Wins the Match!", deathAnimation);
+                EndMatch("Player " + winner + " Wins the Match!", winner, deathAnimation);
             }
             else
             {
@@ -161,7 +190,7 @@ public class RoundManager : MonoBehaviour
         // ROUND 3
         else
         {
-            EndMatch("Player " + winner + " Wins the Match!", deathAnimation);
+            EndMatch("Player " + winner + " Wins the Match!", winner, deathAnimation);
         }
     }
 
@@ -179,7 +208,7 @@ public class RoundManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    void EndMatch(string result, bool deathAnimation)
+    void EndMatch(string result, int winner, bool deathAnimation)
     {
         matchOver = true;
         roundActive = false;
@@ -187,6 +216,7 @@ public class RoundManager : MonoBehaviour
         SetPlayerControls(false);
 
         pendingMatchResult = result;
+        pendingMatchWinner = winner;
 
         if (deathAnimation)
         {
@@ -206,6 +236,11 @@ public class RoundManager : MonoBehaviour
         }
 
         Debug.Log(pendingMatchResult);
+
+        if (game != null)
+        {
+            game.OnMatchOver(pendingMatchWinner);
+        }
     }
 
     void SetPlayerControls(bool enabled)
@@ -233,6 +268,15 @@ public class RoundManager : MonoBehaviour
 
         timerText.text = minutes.ToString("00") + ":" +
                          seconds.ToString("00");
+    }
+
+    // Runs at the start of every Play session. Needed because Domain Reload is off in Enter Play Mode Settings, so static values would carry over from the last session.
+    // || 플레이를 누를 때마다 실행. 프로젝트 설정에서 도메인 리로드가 꺼져 있어서, 안 하면 static 값이 지난 플레이 세션에서 그대로 넘어옴
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStaticsOnPlay()
+    {
+        MatchStarted = false;
+        ResetMatchProgress();
     }
 
     // Call this when starting a completely new match.
