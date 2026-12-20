@@ -41,6 +41,9 @@ public class PlayerInputHandler : MonoBehaviour
     private Gamepad pairedGamepad;
     private bool warnedNoGamepad;
     private bool controlsEnabled = true;
+
+    [Tooltip("On: a script (DemoDirector) drives this player, so gamepad polling is skipped || 켜짐: 스크립트(DemoDirector)가 이 플레이어를 조종하므로 패드 입력은 읽지 않음")]
+    public bool externalControl = false;
     private AttackDirection lastGuardInput = AttackDirection.Middle;
 
     void Awake()
@@ -148,6 +151,11 @@ public class PlayerInputHandler : MonoBehaviour
         {
             TryPairGamepad();
         }
+        if (externalControl)
+        {
+            return;
+        }
+
         if (!controlsEnabled)
         {
             movement.SetMoveInput(0f);

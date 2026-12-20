@@ -32,6 +32,22 @@ public class RoundManager : MonoBehaviour
     private static int currentRound = 1;
     private static int firstRoundWinner = 0;
 
+    // Rounds won this match (survive scene reloads) || 이번 경기에서 이긴 라운드 수 (씬 재로드에도 유지)
+    private static int player1Wins = 0;
+    private static int player2Wins = 0;
+
+    // Fired when a round winner is decided (round shields listen to this) || 라운드 승자가 정해지면 알림 (라운드 방패가 받음)
+    public event System.Action OnWinsChanged;
+
+    // Read-only access for the demo director || 데모 감독용 읽기 전용 접근
+    public static int CurrentRound { get { return currentRound; } }
+    public bool IsRoundActive { get { return roundActive; } }
+
+    public static int GetWins(int player)
+    {
+        return player == 1 ? player1Wins : player2Wins;
+    }
+
     private float timeRemaining;
 
     private bool roundActive = false;
@@ -164,6 +180,13 @@ public class RoundManager : MonoBehaviour
 
         Debug.Log("Player " + winner + " Wins Round " + currentRound);
 
+        if (winner == 1) player1Wins++;
+        else if (winner == 2) player2Wins++;
+        if (OnWinsChanged != null)
+        {
+            OnWinsChanged();
+        }
+
         // ROUND 1
         if (currentRound == 1)
         {
@@ -284,6 +307,8 @@ public class RoundManager : MonoBehaviour
     {
         currentRound = 1;
         firstRoundWinner = 0;
+        player1Wins = 0;
+        player2Wins = 0;
     }
 
     void OnDestroy()

@@ -16,6 +16,7 @@ using TMPro;
 //   Panel-WinnerPlayer1 (CanvasGroup, Knight)    Menu Bar / Button-PlayAgain / Button-Quit / WinnerKnight
 //   Panel-WinnerPlayer2 (CanvasGroup, Skeleton)  Menu Bar / Button-PlayAgain / Button-Quit / WinnerSkeleton
 //   Panel-HowToPlay (CanvasGroup)  HowToPlayText / Button-Back   (menu: Honor Boned > Setup How To Play Panel)
+//   HUD  HPBar-P1 / HPBar-P2 (Frame, Trail, Fill) + Rounds-P1 / Rounds-P2 (2 shields with gems)   (menu: Honor Boned > Setup HP Bars And Round Shields)
 // Root: MusicSource1, MusicSource2, Music, Game, UI
 public static class HonorBonedUISetup
 {
@@ -240,6 +241,233 @@ public static class HonorBonedUISetup
         group.alpha = 0f;
         group.interactable = false;
         group.blocksRaycasts = false;
+    }
+
+    // ---------- HP bars + round shields ----------
+
+    // Opening of the frame art (normalized, bottom-left origin), measured from HB_HealthBarFrame.png || 틀 그림의 안쪽 빈 칸 (0~1, 왼쪽 아래 기준). HB_HealthBarFrame.png 에서 잰 값
+    private static readonly Vector2 BarOpeningMin = new Vector2(0.1128f, 0.3746f);
+    private static readonly Vector2 BarOpeningMax = new Vector2(0.8840f, 0.6792f);
+    private const float BarThickness = 0.8f;   // vertical scale of the HP bar || 체력바 세로 배율
+
+    [MenuItem("Honor Boned/Setup HP Bars And Round Shields")]
+    public static void SetupHUD()
+    {
+        GameObject canvasObject = GameObject.Find("Canvas");
+        RoundManager roundManager = Object.FindAnyObjectByType<RoundManager>();
+        if (canvasObject == null || roundManager == null || roundManager.player1 == null || roundManager.player2 == null)
+        {
+            EditorUtility.DisplayDialog("Honor Boned", "Canvas / RoundManager (with player1, player2) not found.", "OK");
+            return;
+        }
+
+        Sprite frame = EnsureSprite(UIArtPath + "HB_HealthBarFrame.png");
+        Sprite white = EnsureSprite(UIArtPath + "HB_White.png");
+        Sprite shield = EnsureSprite(UIArtPath + "HB_RoundShield.png");
+        Sprite shieldWin = EnsureSprite(UIArtPath + "HB_ShieldWin.png");
+        Sprite shieldLoss = EnsureSprite(UIArtPath + "HB_ShieldLoss.png");
+
+        // HUD sits under the start screen and panels || HUD 는 시작 화면, 패널들보다 아래에 그려짐
+        GameObject hud = GetOrCreateChild(canvasObject.transform, "HUD");
+        Stretch(hud);
+        hud.transform.SetSiblingIndex(0);
+
+        // Each bar goes on the side where that player starts || 각 체력바는 그 플레이어가 시작하는 쪽에 배치
+        bool p1OnRight = roundManager.player1.transform.position.x > roundManager.player2.transform.position.x;
+
+        for (int p = 1; p <= 2; p++)
+        {
+            bool right = p == 1 ? p1OnRight : !p1OnRight;
+            float side = right ? -1f : 1f;            // The right-side bar is mirrored || 오른쪽 체력바는 좌우 반전
+            Vector2 corner = right ? new Vector2(1f, 1f) : new Vector2(0f, 1f);
+            PlayerHealth health = p == 1 ? roundManager.player1 : roundManager.player2;
+
+            // Bar || 체력바
+            GameObject bar = GetOrCreateChild(hud.transform, "HPBar-P" + p);
+            RectTransform barRect = (RectTransform)bar.transform;
+            barRect.anchorMin = barRect.anchorMax = corner;
+            barRect.pivot = new Vector2(0.5f, 0.5f);
+            barRect.sizeDelta = new Vector2(827f, 322f);
+            barRect.anchoredPosition = new Vector2(400f * side, -128f);
+            barRect.localScale = new Vector3(side, BarThickness, 1f);   // thinner bar || 체력바 두께 조절
+
+            Image frameImage = Layer(bar.transform, "Frame", frame, Color.white, Vector2.zero, Vector2.one, 0f);
+            Image trail = Layer(bar.transform, "Trail", white, new Color(1f, 0.92f, 0.72f, 1f), BarOpeningMin, BarOpeningMax, 3f);
+            Image fill = Layer(bar.transform, "Fill", white, new Color(0.72f, 0.1f, 0.08f, 1f), BarOpeningMin, BarOpeningMax, 3f);
+            foreach (Image filled in new[] { trail, fill })
+            {
+                filled.type = Image.Type.Filled;
+                filled.fillMethod = Image.FillMethod.Horizontal;
+                filled.fillOrigin = (int)Image.OriginHorizontal.Left;   // outer edge (right bar is mirrored) || 바깥쪽 끝 기준 (오른쪽 바는 반전됨)
+                filled.fillAmount = 1f;
+            }
+            frameImage.raycastTarget = false;
+
+            HealthBarUI barUI = bar.GetComponentOrAdd<HealthBarUI>();
+            SetRef(barUI, "health", health);
+            SetRef(barUI, "fill", fill);
+            SetRef(barUI, "trail", trail);
+
+            // Round shields under the inner end of the bar || 체력바 안쪽 끝 아래의 라운드 방패
+            GameObject rounds = GetOrCreateChild(hud.transform, "Rounds-P" + p);
+            RectTransform roundsRect = (RectTransform)rounds.transform;
+            roundsRect.anchorMin = roundsRect.anchorMax = corner;
+            roundsRect.pivot = new Vector2(0.5f, 0.5f);
+            roundsRect.sizeDelta = new Vector2(240f, 101f);
+            roundsRect.anchoredPosition = new Vector2(690f * side, -222f);
+            roundsRect.localScale = new Vector3(side, 1f, 1f);
+
+            GameObject[] wins = new GameObject[2];
+            GameObject[] losses = new GameObject[2];
+            for (int i = 0; i < 2; i++)
+            {
+                // i = 0 is the inner shield || i = 0 이 안쪽 방패
+                GameObject sh = GetOrCreateChild(rounds.transform, "Shield" + (i + 1));
+                RectTransform shRect = (RectTransform)sh.transform;
+                shRect.anchorMin = shRect.anchorMax = new Vector2(0.5f, 0.5f);
+                shRect.pivot = new Vector2(0.5f, 0.5f);
+                shRect.sizeDelta = new Vector2(140f, 101f);
+                shRect.anchoredPosition = new Vector2(i == 0 ? 48f : -48f, 0f);
+                Image shImage = sh.GetComponentOrAdd<Image>();
+                shImage.sprite = shield;
+                shImage.raycastTarget = false;
+
+                Transform oldGem = sh.transform.Find("Gem");   // from the first version || 첫 버전의 노란 점
+                if (oldGem != null) Undo.DestroyObjectImmediate(oldGem.gameObject);
+
+                // Same size as the shield art, so the fill lines up with its inside || 방패 그림과 같은 크기라 안쪽에 딱 맞음
+                Image win = Layer(sh.transform, "Win", shieldWin, Color.white, Vector2.zero, Vector2.one, 0f);
+                Image loss = Layer(sh.transform, "Loss", shieldLoss, Color.white, Vector2.zero, Vector2.one, 0f);
+                win.gameObject.SetActive(false);
+                loss.gameObject.SetActive(false);
+                wins[i] = win.gameObject;
+                losses[i] = loss.gameObject;
+            }
+
+            RoundCounterUI counter = rounds.GetComponentOrAdd<RoundCounterUI>();
+            SetRef(counter, "roundManager", roundManager);
+            SerializedObject so = new SerializedObject(counter);
+            so.FindProperty("player").intValue = p;
+            SetArray(so.FindProperty("winMarks"), wins);
+            SetArray(so.FindProperty("lossMarks"), losses);
+            so.ApplyModifiedProperties();
+        }
+
+        EditorSceneManager.MarkSceneDirty(canvasObject.scene);
+        EditorSceneManager.SaveScene(canvasObject.scene);
+        Debug.Log("Honor Boned: HP bars + round shields done and scene saved.");
+    }
+
+    // Child image stretched to a normalized rect of the parent || 부모의 (0~1) 영역에 맞춰 늘린 자식 이미지
+    private static Image Layer(Transform parent, string name, Sprite sprite, Color color, Vector2 min, Vector2 max, float inset)
+    {
+        GameObject go = GetOrCreateChild(parent, name);
+        RectTransform rt = (RectTransform)go.transform;
+        rt.anchorMin = min;
+        rt.anchorMax = max;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.offsetMin = new Vector2(inset, inset);
+        rt.offsetMax = new Vector2(-inset, -inset);
+        rt.localScale = Vector3.one;
+        Image image = go.GetComponentOrAdd<Image>();
+        image.sprite = sprite;
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private static void SetArray(SerializedProperty arr, GameObject[] items)
+    {
+        arr.arraySize = items.Length;
+        for (int i = 0; i < items.Length; i++)
+        {
+            arr.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+        }
+    }
+
+    // Makes sure a PNG imports as a single sprite || PNG 가 스프라이트 1장으로 들어오게 설정
+    private static Sprite EnsureSprite(string path)
+    {
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer != null && (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single || importer.mipmapEnabled))
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.SaveAndReimport();
+        }
+        return LoadSprite(path);
+    }
+
+    // ---------- Debug (Play Mode only): test the HP bars without a gamepad || 디버그 (플레이 중에만): 게임패드 없이 체력바 테스트 ----------
+
+    [MenuItem("Honor Boned/Debug/Hit P1 (20)")] static void HitP1() { DebugHit(1, 20); }
+    [MenuItem("Honor Boned/Debug/Hit P2 (20)")] static void HitP2() { DebugHit(2, 20); }
+    [MenuItem("Honor Boned/Debug/Chip P1 (3)")] static void ChipP1() { DebugHit(1, 3); }
+    [MenuItem("Honor Boned/Debug/Chip P2 (3)")] static void ChipP2() { DebugHit(2, 3); }
+
+    [MenuItem("Honor Boned/Debug/Hit P1 (20)", true)]
+    [MenuItem("Honor Boned/Debug/Hit P2 (20)", true)]
+    [MenuItem("Honor Boned/Debug/Chip P1 (3)", true)]
+    [MenuItem("Honor Boned/Debug/Chip P2 (3)", true)]
+    static bool DebugValid() { return EditorApplication.isPlaying; }
+
+    static void DebugHit(int player, int damage)
+    {
+        RoundManager rm = Object.FindAnyObjectByType<RoundManager>();
+        PlayerHealth h = rm == null ? null : (player == 1 ? rm.player1 : rm.player2);
+        if (h != null) h.TakeDamage(damage);
+    }
+
+    // ---------- Character size ----------
+
+    private const float CharacterScale = 1.8f;   // on-screen size of both fighters || 두 캐릭터의 화면 크기 배율
+    private const float StartX = 4.5f;           // start distance from the center || 시작 위치 (중앙에서 거리)
+
+    // Scales both player roots (body, hitboxes and sprite together), spreads the start positions,
+    // and scales walk speeds by the same ratio so the feet don't slide. Safe to run again.
+    // || 두 플레이어 루트를 키움 (몸통, 공격 판정, 그림 같이), 시작 위치를 벌리고,
+    // || 걸을 때 발이 미끄러지지 않게 이동 속도도 같은 비율로 맞춤. 여러 번 실행해도 됨.
+    [MenuItem("Honor Boned/Setup Character Size")]
+    public static void SetupCharacterSize()
+    {
+        RoundManager rm = Object.FindAnyObjectByType<RoundManager>();
+        if (rm == null || rm.player1 == null || rm.player2 == null)
+        {
+            EditorUtility.DisplayDialog("Honor Boned", "RoundManager with player1 / player2 not found.", "OK");
+            return;
+        }
+
+        Transform p1 = rm.player1.transform;
+        Transform p2 = rm.player2.transform;
+        float ratio = CharacterScale / Mathf.Abs(p1.localScale.y);
+
+        // P1 (Knight) on the left, P2 (Skeleton) on the right || P1 (기사) 왼쪽, P2 (해골) 오른쪽
+        foreach (Transform t in new[] { p1, p2 })
+        {
+            Undo.RecordObject(t, "Setup Character Size");
+            t.localScale = new Vector3(CharacterScale, CharacterScale, 1f);
+            float x = t == p1 ? -StartX : StartX;
+            t.position = new Vector3(x, t.position.y, t.position.z);
+        }
+
+        if (Mathf.Abs(ratio - 1f) > 0.001f)
+        {
+            CombatSettings settings = AssetDatabase.LoadAssetAtPath<CombatSettings>("Assets/Settings/CombatSettings.asset");
+            if (settings != null)
+            {
+                Undo.RecordObject(settings, "Setup Character Size");
+                settings.forwardSpeed *= ratio;
+                settings.backSpeed *= ratio;
+                EditorUtility.SetDirty(settings);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        EditorSceneManager.MarkSceneDirty(p1.gameObject.scene);
+        EditorSceneManager.SaveScene(p1.gameObject.scene);
+        Debug.Log("Honor Boned: character size x" + CharacterScale + " (speed ratio " + ratio.ToString("0.00") + "), scene saved.");
     }
 
     // ---------- helpers ----------

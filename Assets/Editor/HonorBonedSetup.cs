@@ -145,7 +145,8 @@ public static class HonorBonedSetup
     {
         Transform root = player.transform;
 
-        if (root.localScale == Vector3.one)
+        // Already set up (has Visual): keep its scale, e.g. the character size from Setup Character Size || 이미 셋업됨 (Visual 있음): 스케일 유지 (Setup Character Size 로 키운 크기 등)
+        if (root.localScale == Vector3.one || root.Find("Visual") != null)
         {
             return;
         }
